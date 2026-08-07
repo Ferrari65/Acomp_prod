@@ -20,13 +20,8 @@ public class TalhaoController {
     }
 
     @PostMapping
-    public Talhao salvar(@RequestBody TalhaoRequest request){
-
-        return service.salvar(
-                request.getSetorId(),
-                request.getCodigo()
-        );
-
+    public Talhao salvar(@RequestBody TalhaoRequest request) {
+        return service.salvar(request);
     }
 
     @GetMapping

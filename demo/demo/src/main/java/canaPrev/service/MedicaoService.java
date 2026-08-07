@@ -32,7 +32,9 @@ public class MedicaoService {
         Double crescimentoDiario = 0.0;
 
         Optional<Medicao> ultimaMedicao =
-                medicaoRepository.findTopByTalhaoIdOrderByDataMedicaoDesc(request.getTalhaoId());
+                medicaoRepository.findTopByTalhaoIdOrderByDataMedicaoDesc(
+                        request.getTalhaoId()
+                );
 
         if (ultimaMedicao.isPresent()) {
 
@@ -45,13 +47,15 @@ public class MedicaoService {
 
             if (dias > 0) {
 
-                int diferenca = request.getPorteCm() - anterior.getPorteCm();
+                int diferenca =
+                        request.getPorteCm() - anterior.getPorteCm();
 
                 crescimentoDiario = (double) diferenca / dias;
             }
         }
 
         Medicao medicao = new Medicao();
+
         medicao.setTalhao(talhao);
         medicao.setPorteCm(request.getPorteCm());
         medicao.setDataMedicao(request.getDataMedicao());
@@ -66,6 +70,33 @@ public class MedicaoService {
                 .build();
     }
 
+    // ==========================
+    // ATUALIZAR MEDIÇÃO
+    // ==========================
+
+    public MedicaoResponse atualizar(Long id, MedicaoRequest request) {
+
+        Medicao medicao = medicaoRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Medição não encontrada."));
+
+        Talhao talhao = talhaoRepository.findById(request.getTalhaoId())
+                .orElseThrow(() ->
+                        new RuntimeException("Talhão não encontrado."));
+
+        medicao.setTalhao(talhao);
+        medicao.setPorteCm(request.getPorteCm());
+        medicao.setDataMedicao(request.getDataMedicao());
+
+        medicao = medicaoRepository.save(medicao);
+
+        return calcularResponse(medicao);
+    }
+
+    // ==========================
+    // LISTAR TODAS
+    // ==========================
+
     public List<MedicaoResponse> listar() {
 
         return medicaoRepository.findAll()
@@ -74,13 +105,22 @@ public class MedicaoService {
                 .toList();
     }
 
+    // ==========================
+    // LISTAR POR TALHÃO
+    // ==========================
+
     public List<MedicaoResponse> listarPorTalhao(Long talhaoId) {
 
-        return medicaoRepository.findByTalhaoIdOrderByDataMedicaoDesc(talhaoId)
+        return medicaoRepository
+                .findByTalhaoIdOrderByDataMedicaoDesc(talhaoId)
                 .stream()
                 .map(this::converterResponse)
                 .toList();
     }
+
+    // ==========================
+    // CONVERTER RESPONSE
+    // ==========================
 
     private MedicaoResponse converterResponse(Medicao medicao) {
 
@@ -89,6 +129,45 @@ public class MedicaoService {
                 .porteCm(medicao.getPorteCm())
                 .dataMedicao(medicao.getDataMedicao())
                 .crescimentoDiario(0.0)
+                .build();
+    }
+
+    // ==========================
+    // CALCULAR CRESCIMENTO
+    // ==========================
+
+    private MedicaoResponse calcularResponse(Medicao medicao) {
+
+        Double crescimentoDiario = 0.0;
+
+        Optional<Medicao> anterior =
+                medicaoRepository
+                        .findTopByTalhaoIdAndDataMedicaoLessThanOrderByDataMedicaoDesc(
+                                medicao.getTalhao().getId(),
+                                medicao.getDataMedicao()
+                        );
+
+        if (anterior.isPresent()) {
+
+            long dias = ChronoUnit.DAYS.between(
+                    anterior.get().getDataMedicao(),
+                    medicao.getDataMedicao()
+            );
+
+            if (dias > 0) {
+
+                int diferenca =
+                        medicao.getPorteCm() - anterior.get().getPorteCm();
+
+                crescimentoDiario = (double) diferenca / dias;
+            }
+        }
+
+        return MedicaoResponse.builder()
+                .id(medicao.getId())
+                .porteCm(medicao.getPorteCm())
+                .dataMedicao(medicao.getDataMedicao())
+                .crescimentoDiario(crescimentoDiario)
                 .build();
     }
 }

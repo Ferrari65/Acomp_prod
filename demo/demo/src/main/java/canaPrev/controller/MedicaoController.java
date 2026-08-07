@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/medicoes")
-@Tag(name = "Medições", description = "Operações relacionadas às medições de porte da cana")
+@Tag(name = "Medições", description = "Operações relacionadas às medições de porte")
 public class MedicaoController {
 
     private final MedicaoService service;
@@ -32,5 +32,13 @@ public class MedicaoController {
     @GetMapping("/talhao/{talhaoId}")
     public List<MedicaoResponse> listarPorTalhao(@PathVariable Long talhaoId) {
         return service.listarPorTalhao(talhaoId);
+    }
+
+    @PutMapping("/{id}")
+    public MedicaoResponse atualizar(
+            @PathVariable Long id,
+            @RequestBody MedicaoRequest request) {
+
+        return service.atualizar(id, request);
     }
 }

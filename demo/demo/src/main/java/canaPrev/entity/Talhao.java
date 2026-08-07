@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(
         name = "talhao",
@@ -25,4 +27,11 @@ public class Talhao {
     @ManyToOne
     @JoinColumn(name = "setor_id", nullable = false)
     private Setor setor;
+
+    @ManyToOne
+    @JoinColumn(name = "cultura_id")
+    private Cultura cultura;
+
+    @Column(name = "data_plantio", nullable = false)
+    private LocalDate dataPlantio;
 }
