@@ -1,0 +1,11 @@
+# Ignora tudo por padrao. Libere explicitamente o que deve ser versionado.
+*
+!.gitignore
+!demo/
+!demo/**
+
+# Nunca versionar, mesmo em pastas liberadas
+**/.env
+**/.env.*
+**/.credentials.json
+**/*senha*
